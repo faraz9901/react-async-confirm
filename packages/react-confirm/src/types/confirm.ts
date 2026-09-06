@@ -10,6 +10,16 @@ export type ConfirmResult = {
     cancelled: ConfirmCancelReason;
 }
 
+export interface ConfirmClassNames {
+    overlay?: string;
+    dialog?: string;
+    title?: string;
+    description?: string;
+    actions?: string;
+    confirmButton?: string;
+    cancelButton?: string;
+}
+
 export interface ConfirmOptions {
     title?: ReactNode;
     description?: ReactNode;
@@ -19,4 +29,6 @@ export interface ConfirmOptions {
 
     closeOnOutsideClick?: boolean;
     closeOnEscape?: boolean;
+
+    classNames?: ConfirmClassNames;
 }

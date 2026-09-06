@@ -1,0 +1,90 @@
+.rc-overlay {
+    position: fixed;
+    inset: 0;
+    background-color: rgba(0, 0, 0, 0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+}
+
+.rc-dialog {
+    background-color: #fff;
+    border-radius: 8px;
+    padding: 24px;
+    min-width: 320px;
+    max-width: 480px;
+    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.15);
+    text-align: left;
+}
+
+.rc-title {
+    font-size: 18px;
+    font-weight: 600;
+    margin: 0 0 8px;
+    color: #1a1a1a;
+}
+
+.rc-description {
+    font-size: 14px;
+    margin: 0 0 24px;
+    color: #555;
+}
+
+.rc-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+}
+
+.rc-confirm-button {
+    padding: 8px 16px;
+    border: none;
+    border-radius: 4px;
+    background-color: #3b82f6;
+    color: #fff;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.rc-confirm-button:hover {
+    background-color: #2563eb;
+}
+
+.rc-cancel-button {
+    padding: 8px 16px;
+    border: 1px solid #d1d5db;
+    border-radius: 4px;
+    background-color: #fff;
+    color: #374151;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.rc-cancel-button:hover {
+    background-color: #f3f4f6;
+}
+
+@media (max-width: 480px) {
+    .rc-dialog {
+        min-width: 0;
+        max-width: 100%;
+        width:90%;
+        padding: 16px;
+        box-sizing: border-box;
+    }
+
+    .rc-title {
+        font-size: 16px;
+    }
+
+    .rc-description {
+        font-size: 13px;
+    }
+
+    .rc-confirm-button,
+    .rc-cancel-button {
+        padding: 6px 12px;
+        font-size: 13px;
+    }
+}

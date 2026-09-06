@@ -7,9 +7,9 @@ function ConfirmButton() {
         const result = await confirm({
             title: "Delete recording?",
             description: "This cannot be undone.",
+            closeOnEscape: true,
+            closeOnOutsideClick: true,
         });
-
-        console.log(result);
 
         if (result.confirmed) {
             console.log("User confirmed");
