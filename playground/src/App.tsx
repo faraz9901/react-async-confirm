@@ -1,11 +1,10 @@
 import { ConfirmProvider } from "react-confirm";
-import ConfirmButton from "./components/ConfirmButton";
-
+import Demo from "./components/Demo";
 
 export default function App() {
   return (
     <ConfirmProvider>
-      <ConfirmButton />
+      <Demo />
     </ConfirmProvider>
   );
 }
