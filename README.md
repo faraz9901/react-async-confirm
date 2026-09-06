@@ -1,20 +1,20 @@
-# react-confirm
+# react-async-confirm
 
 Promise-based confirmation dialogs for React.
 
-> For full API documentation, see [`packages/react-confirm/README.md`](./packages/react-confirm/README.md).
+> For full API documentation, see [`packages/react-async-confirm/README.md`](./packages/react-async-confirm/README.md).
 
 ## Project Structure
 
 ```
-react-confirm/
+react-async-confirm/
 ├── packages/
-│   └── react-confirm/      # The npm package
+│   └── react-async-confirm/      # The npm package
 ├── playground/              # Dev playground (Vite + React)
 └── package.json             # Workspace root
 ```
 
-This is an npm workspaces monorepo. The library lives in `packages/react-confirm` and the playground in `playground/`.
+This is an npm workspaces monorepo. The library lives in `packages/react-async-confirm` and the playground in `playground/`.
 
 ## Getting Started
 
@@ -30,7 +30,7 @@ npm install
 npm run dev
 ```
 
-This builds `react-confirm` first, then launches the Vite dev server for the playground at `http://localhost:5173`.
+This builds `react-async-confirm` first, then launches the Vite dev server for the playground at `http://localhost:5173`.
 
 ### Run individually
 
@@ -52,7 +52,7 @@ npm run dev --workspace=playground
 npm run test
 
 # Or from the package directly
-cd packages/react-confirm
+cd packages/react-async-confirm
 npx vitest run
 ```
 
@@ -60,7 +60,7 @@ Tests use Vitest + React Testing Library.
 
 ## Playground
 
-The playground (`playground/`) is a Vite + React app that imports `react-confirm` from the workspace. It has demo cards showing different confirm flows with toast notifications.
+The playground (`playground/`) is a Vite + React app that imports `react-async-confirm` from the workspace. It has demo cards showing different confirm flows with toast notifications.
 
 After building the library, run:
 
@@ -73,6 +73,6 @@ npm run dev --workspace=playground
 | Command | What it does |
 |---|---|
 | `npm install` | Install all workspace dependencies |
-| `npm run build` | Build `react-confirm` to `dist/` |
+| `npm run build` | Build `react-async-confirm` to `dist/` |
 | `npm run test` | Run test suite |
 | `npm run dev` | Build library + start playground |

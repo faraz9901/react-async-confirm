@@ -1,5 +1,5 @@
 import { useState, useCallback } from "react";
-import { useConfirm } from "react-confirm";
+import { useConfirm } from "react-async-confirm";
 import "../App.css";
 
 interface Toast {
@@ -89,7 +89,7 @@ function Demo() {
     return (
         <div className="app">
             <div className="header">
-                <h1>react-confirm</h1>
+                <h1>react-async-confirm</h1>
                 <p>Promise-based confirmation dialogs for React. Try each demo below.</p>
             </div>
 

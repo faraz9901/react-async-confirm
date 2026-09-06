@@ -1,5 +1,5 @@
 {
-  "name": "react-confirm",
+  "name": "react-async-confirm",
   "version": "0.0.1",
   "description": "Promise-based confirmation dialogs for React",
   "main": "./dist/index.js",
@@ -24,5 +24,14 @@
     "tsup": "^8.5.1",
     "typescript": "^5.9.3",
     "vitest": "^5.0.0"
-  }
+  },
+  "keywords": [
+    "react",
+    "confirm",
+    "confirmation",
+    "dialog",
+    "modal",
+    "promise"
+  ],
+  "license": "MIT"
 }

@@ -1,11 +1,11 @@
-# react-confirm
+# react-async-confirm
 
 Promise-based confirmation dialogs for React.
 
 ## Installation
 
 ```bash
-npm install react-confirm
+npm install react-async-confirm
 ```
 
 ## Quick Start
@@ -13,7 +13,7 @@ npm install react-confirm
 Wrap your app with `ConfirmProvider`, then use the `useConfirm` hook anywhere inside it.
 
 ```tsx
-import { ConfirmProvider, useConfirm } from "react-confirm";
+import { ConfirmProvider, useConfirm } from "react-async-confirm";
 
 function App() {
   return (
@@ -150,7 +150,7 @@ import type {
   ConfirmClassNames,
   ConfirmResult,
   ConfirmCancelReason,
-} from "react-confirm";
+} from "react-async-confirm";
 ```
 
 ## License

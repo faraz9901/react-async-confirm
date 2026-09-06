@@ -1,4 +1,4 @@
-import { useConfirm } from "react-confirm";
+import { useConfirm } from "react-async-confirm";
 
 function ConfirmButton() {
     const confirm = useConfirm();
