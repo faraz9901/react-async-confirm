@@ -2,6 +2,7 @@ import "../styles.css";
 
 import {
     useEffect,
+    useRef,
     useState,
     type ReactNode,
 } from "react";
@@ -27,6 +28,7 @@ interface ConfirmProviderProps {
 
 export function ConfirmProvider({ children }: ConfirmProviderProps) {
     const [request, setRequest] = useState<ConfirmRequest | null>(null);
+    const dialogRef = useRef<HTMLDivElement>(null);
 
     const confirm: ConfirmFunction = (options = {}) => new Promise<ConfirmResult>((resolve) => {
         setRequest({ options, resolve });
@@ -56,6 +58,20 @@ export function ConfirmProvider({ children }: ConfirmProviderProps) {
         return () => document.removeEventListener("keydown", handleKeyDown);
     }, [request]);
 
+    useEffect(() => {
+        if (!request) return;
+        if (request.options.closeOnOutsideClick === false) return;
+
+        const handleMouseDown = (e: MouseEvent) => {
+            if (dialogRef.current && !dialogRef.current.contains(e.target as Node)) {
+                resolveConfirm({ confirmed: false, cancelled: "outside-click" });
+            }
+        };
+
+        document.addEventListener("mousedown", handleMouseDown);
+        return () => document.removeEventListener("mousedown", handleMouseDown);
+    }, [request]);
+
 
     const defaultClassNames: ConfirmClassNames = {
         overlay: "rc-overlay",
@@ -75,7 +91,7 @@ export function ConfirmProvider({ children }: ConfirmProviderProps) {
 
             {request && (
                 <div className={cn.overlay}>
-                    <div className={cn.dialog}>
+                    <div className={cn.dialog} ref={dialogRef}>
                         {request.options.title && (
                             <div className={cn.title}>
                                 {request.options.title}
