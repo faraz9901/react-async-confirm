@@ -1,3 +1,5 @@
+import "./styles.css";
+
 export { ConfirmProvider } from "./components/ConfirmProvider";
 
 export { useConfirm } from "./hooks/useConfirm";
