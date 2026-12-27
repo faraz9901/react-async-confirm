@@ -1,0 +1,62 @@
+name: Publish to npm
+
+# Triggered by pushing a version tag, e.g.:
+#   git tag v0.1.0 && git push origin v0.1.0
+# The tag must match "version" in packages/react-async-confirm/package.json.
+#
+# Publishing uses npm Trusted Publishing (OIDC) — no NPM_TOKEN secret needed.
+# One-time setup on npmjs.com: package page -> Settings -> Trusted Publisher
+# -> GitHub Actions -> repository: faraz9901/react-async-confirm,
+# workflow filename: publish.yml
+
+on:
+  push:
+    tags: ["v*.*.*"]
+
+permissions:
+  contents: read
+  id-token: write # required for npm trusted publishing / provenance
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          registry-url: https://registry.npmjs.org
+
+      - name: Verify tag matches package version
+        run: |
+          TAG_VERSION="${GITHUB_REF_NAME#v}"
+          PKG_VERSION="$(node -p "require('./packages/react-async-confirm/package.json').version")"
+          if [ "$TAG_VERSION" != "$PKG_VERSION" ]; then
+            echo "Tag $GITHUB_REF_NAME does not match package version $PKG_VERSION"
+            exit 1
+          fi
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build library
+        run: npm run build
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Test
+        run: npm run test --workspace=react-async-confirm -- run
+
+      # Trusted publishing requires a recent npm CLI.
+      - name: Update npm
+        run: npm install -g npm@latest
+
+      - name: Publish to npm
+        working-directory: packages/react-async-confirm
+        run: npm publish --provenance --access public
