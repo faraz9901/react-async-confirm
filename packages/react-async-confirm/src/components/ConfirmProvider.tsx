@@ -1,4 +1,5 @@
 import {
+    useCallback,
     useEffect,
     useRef,
     useState,
@@ -16,6 +17,7 @@ import type {
 } from "../types/confirm";
 
 interface ConfirmRequest {
+    id: number;
     options: ConfirmOptions;
     resolve: (result: ConfirmResult) => void;
 }
@@ -25,50 +27,81 @@ interface ConfirmProviderProps {
 }
 
 export function ConfirmProvider({ children }: ConfirmProviderProps) {
-    const [request, setRequest] = useState<ConfirmRequest | null>(null);
+    // Pending requests, oldest first. Only the last one (top of stack) is
+    // shown in the single modal; the rest render once it resolves.
+    const [stack, setStack] = useState<ConfirmRequest[]>([]);
+    const stackRef = useRef<ConfirmRequest[]>([]);
+    const nextIdRef = useRef(0);
     const dialogRef = useRef<HTMLDivElement>(null);
 
-    const confirm: ConfirmFunction = (options = {}) => new Promise<ConfirmResult>((resolve) => {
-        setRequest({ options, resolve });
-    });
+    const publish = () => setStack([...stackRef.current]);
 
+    const confirm: ConfirmFunction = useCallback(
+        (options = {}) =>
+            new Promise<ConfirmResult>((resolve) => {
+                const request: ConfirmRequest = {
+                    id: ++nextIdRef.current,
+                    options,
+                    resolve,
+                };
+                stackRef.current = [...stackRef.current, request];
+                publish();
+            }),
+        [],
+    );
 
-    const resolveConfirm = (result: ConfirmResult) => setRequest((current) => {
-        if (!current) {
-            return null;
-        }
+    const resolveById = useCallback((id: number, result: ConfirmResult) => {
+        const index = stackRef.current.findIndex((r) => r.id === id);
+        if (index === -1) return;
 
-        current.resolve(result);
-        return null;
-    });
+        const [request] = stackRef.current.splice(index, 1);
+        publish();
+        request.resolve(result);
+    }, []);
+
+    const request = stack.length > 0 ? stack[stack.length - 1] : null;
+
+    // On unmount, settle every pending request as cancelled so awaiting
+    // callers never hang on a promise that can no longer resolve.
+    useEffect(() => {
+        return () => {
+            const pending = stackRef.current;
+            stackRef.current = [];
+            for (const pendingRequest of pending) {
+                pendingRequest.resolve({ confirmed: false, cancelled: "provider-unmounted" });
+            }
+        };
+    }, []);
 
     useEffect(() => {
         if (!request) return;
         if (request.options.closeOnEscape === false) return;
+        const { id } = request;
 
         const handleKeyDown = (e: KeyboardEvent) => {
             if (e.key === "Escape") {
-                resolveConfirm({ confirmed: false, cancelled: "escape-key" });
+                resolveById(id, { confirmed: false, cancelled: "escape-key" });
             }
         };
 
         document.addEventListener("keydown", handleKeyDown);
         return () => document.removeEventListener("keydown", handleKeyDown);
-    }, [request]);
+    }, [request, resolveById]);
 
     useEffect(() => {
         if (!request) return;
         if (request.options.closeOnOutsideClick === false) return;
+        const { id } = request;
 
         const handleMouseDown = (e: MouseEvent) => {
             if (dialogRef.current && !dialogRef.current.contains(e.target as Node)) {
-                resolveConfirm({ confirmed: false, cancelled: "outside-click" });
+                resolveById(id, { confirmed: false, cancelled: "outside-click" });
             }
         };
 
         document.addEventListener("mousedown", handleMouseDown);
         return () => document.removeEventListener("mousedown", handleMouseDown);
-    }, [request]);
+    }, [request, resolveById]);
 
 
     const defaultClassNames: ConfirmClassNames = {
@@ -82,33 +115,35 @@ export function ConfirmProvider({ children }: ConfirmProviderProps) {
     };
 
     const cn = { ...defaultClassNames, ...request?.options.classNames };
+    const st = request?.options.styles;
 
     return (
         <ConfirmContext.Provider value={confirm}>
             {children}
 
             {request && (
-                <div className={cn.overlay}>
-                    <div className={cn.dialog} ref={dialogRef}>
+                <div className={cn.overlay} style={st?.overlay}>
+                    <div className={cn.dialog} ref={dialogRef} style={st?.dialog}>
                         {request.options.title && (
-                            <div className={cn.title}>
+                            <div className={cn.title} style={st?.title}>
                                 {request.options.title}
                             </div>
                         )}
 
                         {request.options.description && (
-                            <div className={cn.description}>
+                            <div className={cn.description} style={st?.description}>
                                 {request.options.description}
                             </div>
                         )}
 
-                        <div className={cn.actions}>
+                        <div className={cn.actions} style={st?.actions}>
                             <button
                                 type="button"
                                 id="rc-cancel-button"
                                 className={cn.cancelButton}
+                                style={st?.cancelButton}
                                 onClick={() =>
-                                    resolveConfirm({
+                                    resolveById(request.id, {
                                         confirmed: false,
                                         cancelled: "cancel-button",
                                     })
@@ -121,8 +156,9 @@ export function ConfirmProvider({ children }: ConfirmProviderProps) {
                                 type="button"
                                 id="rc-confirm-button"
                                 className={cn.confirmButton}
+                                style={st?.confirmButton}
                                 onClick={() =>
-                                    resolveConfirm({
+                                    resolveById(request.id, {
                                         confirmed: true,
                                         cancelled: null,
                                     })

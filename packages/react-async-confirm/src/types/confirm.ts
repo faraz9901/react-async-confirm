@@ -1,6 +1,10 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 
-export type ConfirmCancelReason = | "cancel-button" | "outside-click" | "escape-key";
+export type ConfirmCancelReason =
+    | "cancel-button"
+    | "outside-click"
+    | "escape-key"
+    | "provider-unmounted";
 
 export type ConfirmResult = {
     confirmed: true;
@@ -20,6 +24,16 @@ export interface ConfirmClassNames {
     cancelButton?: string;
 }
 
+export interface ConfirmStyles {
+    overlay?: CSSProperties;
+    dialog?: CSSProperties;
+    title?: CSSProperties;
+    description?: CSSProperties;
+    actions?: CSSProperties;
+    confirmButton?: CSSProperties;
+    cancelButton?: CSSProperties;
+}
+
 export interface ConfirmOptions {
     title?: ReactNode;
     description?: ReactNode;
@@ -31,4 +45,5 @@ export interface ConfirmOptions {
     closeOnEscape?: boolean;
 
     classNames?: ConfirmClassNames;
+    styles?: ConfirmStyles;
 }

@@ -315,4 +315,142 @@ describe("ConfirmProvider", () => {
         expect(screen.getByText("Bold Title")).toBeInTheDocument();
         expect(screen.getByText("Italic Desc")).toBeInTheDocument();
     });
+
+    it("shows only the latest confirm and reveals the pending one after it resolves", async () => {
+        const onResult = vi.fn();
+
+        function Queue() {
+            const confirm = useConfirm();
+            return (
+                <button
+                    onClick={() => {
+                        void confirm({ title: "First" }).then((r) => onResult("first", r));
+                        void confirm({ title: "Second" }).then((r) => onResult("second", r));
+                    }}
+                >
+                    Open Queue
+                </button>
+            );
+        }
+
+        renderConfirmProvider(<Queue />);
+
+        await act(async () => {
+            fireEvent.click(screen.getByText("Open Queue"));
+        });
+
+        // Latest request is on top; the earlier one is not rendered yet.
+        expect(screen.getByText("Second")).toBeInTheDocument();
+        expect(screen.queryByText("First")).not.toBeInTheDocument();
+
+        await act(async () => {
+            fireEvent.click(screen.getByText("Confirm"));
+        });
+
+        // Second resolves by its own id; first becomes visible, still pending.
+        expect(onResult).toHaveBeenCalledWith("second", { confirmed: true, cancelled: null });
+        expect(onResult).not.toHaveBeenCalledWith("first", expect.anything());
+        expect(screen.getByText("First")).toBeInTheDocument();
+
+        await act(async () => {
+            fireEvent.click(screen.getByText("Cancel"));
+        });
+
+        expect(onResult).toHaveBeenCalledWith("first", { confirmed: false, cancelled: "cancel-button" });
+        expect(screen.queryByText("First")).not.toBeInTheDocument();
+    });
+
+    it("resolves only the visible (latest) request on Escape, leaving earlier ones pending", async () => {
+        const user = userEvent.setup();
+        const onResult = vi.fn();
+
+        function Queue() {
+            const confirm = useConfirm();
+            return (
+                <button
+                    onClick={() => {
+                        void confirm({ title: "First" }).then((r) => onResult("first", r));
+                        void confirm({ title: "Second" }).then((r) => onResult("second", r));
+                    }}
+                >
+                    Open Queue
+                </button>
+            );
+        }
+
+        renderConfirmProvider(<Queue />);
+
+        await act(async () => {
+            fireEvent.click(screen.getByText("Open Queue"));
+        });
+        await user.keyboard("{Escape}");
+
+        expect(onResult).toHaveBeenCalledWith("second", { confirmed: false, cancelled: "escape-key" });
+        expect(onResult).not.toHaveBeenCalledWith("first", expect.anything());
+        expect(screen.getByText("First")).toBeInTheDocument();
+    });
+
+    it("applies inline styles without requiring custom classNames", async () => {
+        function Styled() {
+            const confirm = useConfirm();
+            return (
+                <button
+                    onClick={() =>
+                        confirm({
+                            title: "Styled?",
+                            styles: {
+                                dialog: { backgroundColor: "rgb(1, 2, 3)" },
+                                confirmButton: { backgroundColor: "rgb(4, 5, 6)" },
+                            },
+                        })
+                    }
+                >
+                    Open Styled
+                </button>
+            );
+        }
+
+        renderConfirmProvider(<Styled />);
+
+        await act(async () => {
+            fireEvent.click(screen.getByText("Open Styled"));
+        });
+
+        expect(document.querySelector(".rc-dialog")).toHaveStyle({ backgroundColor: "rgb(1, 2, 3)" });
+        expect(document.querySelector(".rc-confirm-button")).toHaveStyle({ backgroundColor: "rgb(4, 5, 6)" });
+        // Default classes are retained; inline style layers on top.
+        expect(document.querySelector(".rc-dialog")).toHaveClass("rc-dialog");
+    });
+
+    it("cancels every pending request when the provider unmounts", async () => {
+        const onResult = vi.fn();
+
+        function Queue() {
+            const confirm = useConfirm();
+            return (
+                <button
+                    onClick={() => {
+                        void confirm({ title: "First" }).then((r) => onResult("first", r));
+                        void confirm({ title: "Second" }).then((r) => onResult("second", r));
+                    }}
+                >
+                    Open Queue
+                </button>
+            );
+        }
+
+        const { unmount } = renderConfirmProvider(<Queue />);
+
+        await act(async () => {
+            fireEvent.click(screen.getByText("Open Queue"));
+        });
+        expect(screen.getByText("Second")).toBeInTheDocument();
+
+        await act(async () => {
+            unmount();
+        });
+
+        expect(onResult).toHaveBeenCalledWith("first", { confirmed: false, cancelled: "provider-unmounted" });
+        expect(onResult).toHaveBeenCalledWith("second", { confirmed: false, cancelled: "provider-unmounted" });
+    });
 });

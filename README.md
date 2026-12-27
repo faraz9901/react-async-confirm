@@ -1,6 +1,15 @@
 # react-async-confirm
 
-Promise-based confirmation dialogs for React.
+[![npm version](https://img.shields.io/npm/v/react-async-confirm)](https://www.npmjs.com/package/react-async-confirm)
+[![license](https://img.shields.io/npm/l/react-async-confirm)](./LICENSE)
+
+Promise-based confirmation dialogs for React — call `confirm()` and `await`
+the user's choice, with no dialog state to manage in your components.
+
+- **npm:** [react-async-confirm](https://www.npmjs.com/package/react-async-confirm)
+- **Usage:** `npm install react-async-confirm`, wrap your app in
+  `<ConfirmProvider>`, then `const result = await confirm({ title: "..." })`
+  anywhere inside it.
 
 > For full API documentation, see [`packages/react-async-confirm/README.md`](./packages/react-async-confirm/README.md).
 

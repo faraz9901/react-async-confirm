@@ -66,6 +66,51 @@ function Demo() {
         }
     };
 
+    // Fires three confirms at once without awaiting between them.
+    // Only one modal is shown at a time: the latest call appears first,
+    // and each earlier request surfaces as the one above it resolves.
+    // Every promise resolves by its own id, so none of them hang.
+    const handleStacked = async () => {
+        const requests = [
+            {
+                label: "First",
+                title: "First request",
+                description:
+                    "Called first, so it is presented last. It remains pending until every request made after it has been resolved.",
+                confirmText: "Confirm first",
+            },
+            {
+                label: "Second",
+                title: "Second request",
+                description:
+                    "Called second, so it is presented once the most recent request has been resolved.",
+                confirmText: "Confirm second",
+            },
+            {
+                label: "Third",
+                title: "Third request — shown first",
+                description:
+                    "Called most recently, so it is presented first. Requests are handled in LIFO (last-in, first-out) order.",
+                confirmText: "Confirm third",
+            },
+        ];
+
+        const results = requests.map(({ label, ...options }) =>
+            confirm(options).then((result) => {
+                addToast(
+                    result.confirmed ? "success" : "neutral",
+                    `${label} request resolved`,
+                    result.confirmed ? "The user confirmed this request." : `The user cancelled this request (${result.cancelled}).`,
+                );
+                return result;
+            }),
+        );
+
+        const settled = await Promise.all(results);
+        const confirmed = settled.filter((r) => r.confirmed).length;
+        addToast("success", "All stacked requests resolved", `${confirmed} of ${settled.length} requests were confirmed. Every pending promise settled.`);
+    };
+
     const handleCustom = async () => {
         const result = await confirm({
             title: "Enable dark mode?",
@@ -115,6 +160,14 @@ function Demo() {
                     <p>Save or discard changes with "Save" and "Discard" buttons.</p>
                     <button className="demo-btn info" onClick={handleSave}>
                         Save Changes
+                    </button>
+                </div>
+
+                <div className="card">
+                    <h3>Stacked Confirms</h3>
+                    <p>Fires three confirm calls without awaiting them. Requests are presented in LIFO (last-in, first-out) order — the most recent call appears first, and each earlier request is shown as the one before it resolves. Try resolving them by different methods: Confirm, Cancel, Escape, or an outside click.</p>
+                    <button className="demo-btn stacked" onClick={handleStacked}>
+                        Stack 3 Confirms
                     </button>
                 </div>
 

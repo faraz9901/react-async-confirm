@@ -5,14 +5,26 @@
   "main": "./dist/index.js",
   "module": "./dist/index.mjs",
   "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.mjs",
+      "require": "./dist/index.js",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
   "files": [
-    "dist"
+    "dist",
+    "CHANGELOG.md"
   ],
+  "author": "Mohammed Faraz",
   "repository": {
     "type": "git",
-    "url": "https://github.com/faraz9901/react-async-confirm"
+    "url": "git+https://github.com/faraz9901/react-async-confirm.git",
+    "directory": "packages/react-async-confirm"
   },
-  "homepage": "https://github.com/faraz9901/react-async-confirm",
+  "homepage": "https://www.npmjs.com/package/react-async-confirm",
   "bugs": {
     "url": "https://github.com/faraz9901/react-async-confirm/issues"
   },
