@@ -1,5 +1,5 @@
 import { useState, useCallback } from "react";
-import { useConfirm } from "react-async-confirm";
+import { ConfirmProvider, useConfirm } from "react-async-confirm";
 import "../App.css";
 
 interface Toast {
@@ -10,6 +10,32 @@ interface Toast {
 }
 
 let toastId = 0;
+
+// Rendered inside its own ConfirmProvider (see the "Provider Defaults" card),
+// so useConfirm here picks up that provider's defaultOptions — the call below
+// only supplies a title and description.
+function ProviderDefaultsDemo({
+    onResolved,
+}: {
+    onResolved: (confirmed: boolean, cancelled: string | null) => void;
+}) {
+    const confirm = useConfirm();
+
+    const handleClick = async () => {
+        const result = await confirm({
+            title: "Delete draft?",
+            description:
+                "Labels, Escape behavior, and styling come from the provider defaults — not from this call.",
+        });
+        onResolved(result.confirmed, result.cancelled);
+    };
+
+    return (
+        <button className="demo-btn danger" onClick={handleClick}>
+            Delete Draft (Provider Defaults)
+        </button>
+    );
+}
 
 function Demo() {
     const confirm = useConfirm();
@@ -100,7 +126,9 @@ function Demo() {
                 addToast(
                     result.confirmed ? "success" : "neutral",
                     `${label} request resolved`,
-                    result.confirmed ? "The user confirmed this request." : `The user cancelled this request (${result.cancelled}).`,
+                    result.confirmed
+                        ? "The user confirmed this request."
+                        : `The user cancelled this request (${result.cancelled}).`,
                 );
                 return result;
             }),
@@ -108,7 +136,11 @@ function Demo() {
 
         const settled = await Promise.all(results);
         const confirmed = settled.filter((r) => r.confirmed).length;
-        addToast("success", "All stacked requests resolved", `${confirmed} of ${settled.length} requests were confirmed. Every pending promise settled.`);
+        addToast(
+            "success",
+            "All stacked requests resolved",
+            `${confirmed} of ${settled.length} requests were confirmed. Every pending promise settled.`,
+        );
     };
 
     const handleCustom = async () => {
@@ -141,7 +173,10 @@ function Demo() {
             <div className="demos">
                 <div className="card">
                     <h3>Delete Action</h3>
-                    <p>Destructive action with default button labels. Closes on Escape or outside click.</p>
+                    <p>
+                        Destructive action with default button labels. Closes on Escape or outside
+                        click.
+                    </p>
                     <button className="demo-btn danger" onClick={handleDelete}>
                         Delete Recording
                     </button>
@@ -165,10 +200,47 @@ function Demo() {
 
                 <div className="card">
                     <h3>Stacked Confirms</h3>
-                    <p>Fires three confirm calls without awaiting them. Requests are presented in LIFO (last-in, first-out) order — the most recent call appears first, and each earlier request is shown as the one before it resolves. Try resolving them by different methods: Confirm, Cancel, Escape, or an outside click.</p>
+                    <p>
+                        Fires three confirm calls without awaiting them. Requests are presented in
+                        LIFO (last-in, first-out) order — the most recent call appears first, and
+                        each earlier request is shown as the one before it resolves. Try resolving
+                        them by different methods: Confirm, Cancel, Escape, or an outside click.
+                    </p>
                     <button className="demo-btn stacked" onClick={handleStacked}>
                         Stack 3 Confirms
                     </button>
+                </div>
+
+                <div className="card">
+                    <h3>Provider Defaults</h3>
+                    <p>
+                        Labels, Escape behavior, and styles are configured once on the provider —
+                        the call itself only supplies a title and description. Note Escape is
+                        disabled here, so the dialog must be answered with a button.
+                    </p>
+                    <ConfirmProvider
+                        defaultOptions={{
+                            confirmText: "Yes, delete",
+                            cancelText: "Keep it",
+                            closeOnEscape: false,
+                            styles: {
+                                dialog: { borderRadius: 16 },
+                                confirmButton: { backgroundColor: "#dc2626" },
+                            },
+                        }}
+                    >
+                        <ProviderDefaultsDemo
+                            onResolved={(confirmed, cancelled) =>
+                                addToast(
+                                    confirmed ? "success" : "neutral",
+                                    confirmed ? "Draft deleted" : "Draft kept",
+                                    confirmed
+                                        ? "Confirmed with provider-default styling."
+                                        : `Cancelled — ${cancelled}`,
+                                )
+                            }
+                        />
+                    </ConfirmProvider>
                 </div>
 
                 <div className="card">

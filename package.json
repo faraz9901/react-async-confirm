@@ -1,15 +1,41 @@
 {
-  "name": "react-async-confirm-workspace",
-  "workspaces": [
-    "packages/*",
-    "playground"
-  ],
-  "scripts": {
-    "build": "npm run build --workspace=react-async-confirm",
-    "test": "npm run test --workspace=react-async-confirm",
-    "dev": "npm run build && npm run dev --workspace=playground"
-  },
-  "devDependencies": {
-    "typescript": "^5.9.3"
-  }
+    "name": "react-async-confirm-workspace",
+    "type": "module",
+    "workspaces": [
+        "packages/*",
+        "playground"
+    ],
+    "scripts": {
+        "build": "npm run build --workspace=react-async-confirm",
+        "test": "npm run test --workspace=react-async-confirm",
+        "typecheck": "npm run typecheck --workspaces --if-present",
+        "lint": "eslint packages playground",
+        "dev": "npm run build && npm run dev --workspace=playground",
+        "prepare": "husky"
+    },
+    "lint-staged": {
+        "packages/**/src/**/*.{ts,tsx}": [
+            "prettier --write",
+            "eslint"
+        ],
+        "playground/src/**/*.{ts,tsx}": [
+            "prettier --write",
+            "eslint"
+        ],
+        "*.{md,json,css}": [
+            "prettier --write"
+        ]
+    },
+    "devDependencies": {
+        "@eslint/js": "^10.0.1",
+        "eslint": "^10.17.0",
+        "eslint-plugin-react-hooks": "^7.1.1",
+        "eslint-plugin-react-refresh": "^0.5.8",
+        "globals": "^17.15.1",
+        "husky": "^9.1.7",
+        "lint-staged": "^17.7.1",
+        "prettier": "^3.10.3",
+        "typescript": "^5.9.3",
+        "typescript-eslint": "^8.77.0"
+    }
 }

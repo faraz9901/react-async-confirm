@@ -7,7 +7,7 @@ Promise-based confirmation dialogs for React. Call `confirm()` and `await` the
 user's choice — no dialog state to manage in your components.
 
 - **Promise API** — `await confirm(options)` resolves with a discriminated result
-- **Cancel reasons** — know *how* the user dismissed the dialog (button, Escape, outside click)
+- **Cancel reasons** — know _how_ the user dismissed the dialog (button, Escape, outside click)
 - **Stacked requests** — overlapping calls are handled by one dialog, latest first (LIFO)
 - **Zero dependencies** beyond React, with bundled styles and TypeScript definitions
 
@@ -29,30 +29,30 @@ Wrap your app with `ConfirmProvider`, then use the `useConfirm` hook anywhere in
 import { ConfirmProvider, useConfirm } from "react-async-confirm";
 
 function App() {
-  return (
-    <ConfirmProvider>
-      <MyComponent />
-    </ConfirmProvider>
-  );
+    return (
+        <ConfirmProvider>
+            <MyComponent />
+        </ConfirmProvider>
+    );
 }
 
 function MyComponent() {
-  const confirm = useConfirm();
+    const confirm = useConfirm();
 
-  const handleDelete = async () => {
-    const result = await confirm({
-      title: "Delete item?",
-      description: "This action cannot be undone.",
-    });
+    const handleDelete = async () => {
+        const result = await confirm({
+            title: "Delete item?",
+            description: "This action cannot be undone.",
+        });
 
-    if (result.confirmed) {
-      // user clicked Confirm
-    } else {
-      // user cancelled — result.cancelled is the reason
-    }
-  };
+        if (result.confirmed) {
+            // user clicked Confirm
+        } else {
+            // user cancelled — result.cancelled is the reason
+        }
+    };
 
-  return <button onClick={handleDelete}>Delete</button>;
+    return <button onClick={handleDelete}>Delete</button>;
 }
 ```
 
@@ -66,9 +66,7 @@ it throws an error. If the provider unmounts, every pending request settles as
 cancelled with reason `"provider-unmounted"` (see [Result](#result)).
 
 ```tsx
-<ConfirmProvider>
-  {children}
-</ConfirmProvider>
+<ConfirmProvider>{children}</ConfirmProvider>
 ```
 
 ### `useConfirm()`
@@ -81,43 +79,64 @@ const confirm = useConfirm();
 
 Calling `confirm(options?)` returns a `Promise<ConfirmResult>` that resolves when the user makes a choice.
 
+### Provider Defaults
+
+Set app-wide defaults once on the provider instead of repeating them on every
+call — button labels, `classNames`, inline `styles`, and close behavior:
+
+```tsx
+<ConfirmProvider
+    defaultOptions={{
+        confirmText: "Yes, continue",
+        cancelText: "Go back",
+        closeOnEscape: false,
+        styles: {
+            dialog: { borderRadius: 16 },
+            confirmButton: { backgroundColor: "#dc2626" },
+        },
+    }}
+>
+    <App />
+</ConfirmProvider>
+```
+
+Per-call options override these defaults. Nested `classNames` and `styles`
+objects merge per element, so a call can restyle the dialog without losing the
+provider's button styles. Changing `defaultOptions` affects subsequent calls
+only; a dialog that is already open keeps the options captured when it was shown.
+
 ## Options
 
-| Property | Type | Default | Description |
-|---|---|---|---|
-| `title` | `ReactNode` | — | Dialog title |
-| `description` | `ReactNode` | — | Dialog body text |
-| `confirmText` | `ReactNode` | `"Confirm"` | Confirm button label |
-| `cancelText` | `ReactNode` | `"Cancel"` | Cancel button label |
-| `closeOnEscape` | `boolean` | `true` | Close dialog on Escape key |
-| `closeOnOutsideClick` | `boolean` | `true` | Close dialog when clicking outside |
-| `classNames` | `ConfirmClassNames` | — | Replace default CSS class names (see warning under [Custom ClassNames](#custom-classnames)) |
-| `styles` | `ConfirmStyles` | — | Inline styles per element (`CSSProperties`) |
+| Property              | Type                | Default     | Description                                                                                 |
+| --------------------- | ------------------- | ----------- | ------------------------------------------------------------------------------------------- |
+| `title`               | `ReactNode`         | —           | Dialog title                                                                                |
+| `description`         | `ReactNode`         | —           | Dialog body text                                                                            |
+| `confirmText`         | `ReactNode`         | `"Confirm"` | Confirm button label                                                                        |
+| `cancelText`          | `ReactNode`         | `"Cancel"`  | Cancel button label                                                                         |
+| `closeOnEscape`       | `boolean`           | `true`      | Close dialog on Escape key                                                                  |
+| `closeOnOutsideClick` | `boolean`           | `true`      | Close dialog when clicking outside                                                          |
+| `classNames`          | `ConfirmClassNames` | —           | Replace default CSS class names (see warning under [Custom ClassNames](#custom-classnames)) |
+| `styles`              | `ConfirmStyles`     | —           | Inline styles per element (`CSSProperties`)                                                 |
 
 ## Result
 
 ```ts
 type ConfirmResult =
-  | { confirmed: true; cancelled: null }
-  | { confirmed: false; cancelled: ConfirmCancelReason };
+    { confirmed: true; cancelled: null } | { confirmed: false; cancelled: ConfirmCancelReason };
 
-type ConfirmCancelReason =
-  | "cancel-button"
-  | "outside-click"
-  | "escape-key"
-  | "provider-unmounted";
+type ConfirmCancelReason = "cancel-button" | "outside-click" | "escape-key" | "provider-unmounted";
 ```
 
 Narrow on `result.confirmed`: when it is `true`, `cancelled` is always `null`;
 when it is `false`, `cancelled` tells you exactly how the dialog was dismissed.
 
-| Case | `confirmed` | `cancelled` |
-|---|---|---|
-| User clicks Confirm | `true` | `null` |
-| User clicks Cancel | `false` | `"cancel-button"` |
-| User presses Escape | `false` | `"escape-key"` |
-| User clicks outside | `false` | `"outside-click"` |
-| Provider unmounts | `false` | `"provider-unmounted"` |
+| Case                | `confirmed` | `cancelled`            |
+| ------------------- | ----------- | ---------------------- |
+| User clicks Confirm | `true`      | `null`                 |
+| User clicks Cancel  | `false`     | `"cancel-button"`      |
+| User presses Escape | `false`     | `"escape-key"`         |
+| User clicks outside | `false`     | `"outside-click"`      |
+| Provider unmounts   | `false`     | `"provider-unmounted"` |
 
 ## Stacked Confirms (LIFO)
 
@@ -150,7 +169,7 @@ Notes:
 
 Replace the default class names by passing a `classNames` object. All keys are optional.
 
-> **Warning:** a custom class name *replaces* the default `rc-*` class for that
+> **Warning:** a custom class name _replaces_ the default `rc-*` class for that
 > element — the two are not merged. That element therefore loses the bundled
 > styles unless your class provides them (or you include the default, e.g.
 > `classNames: { dialog: "rc-dialog my-theme" }`). If you only need to tweak a
@@ -159,30 +178,30 @@ Replace the default class names by passing a `classNames` object. All keys are o
 
 ```tsx
 const result = await confirm({
-  title: "Are you sure?",
-  classNames: {
-    overlay: "my-overlay",
-    dialog: "my-dialog",
-    title: "my-title",
-    description: "my-description",
-    actions: "my-actions",
-    confirmButton: "my-confirm-btn",
-    cancelButton: "my-cancel-btn",
-  },
+    title: "Are you sure?",
+    classNames: {
+        overlay: "my-overlay",
+        dialog: "my-dialog",
+        title: "my-title",
+        description: "my-description",
+        actions: "my-actions",
+        confirmButton: "my-confirm-btn",
+        cancelButton: "my-cancel-btn",
+    },
 });
 ```
 
 ### Default ClassNames
 
-| Key | Default |
-|---|---|
-| `overlay` | `rc-overlay` |
-| `dialog` | `rc-dialog` |
-| `title` | `rc-title` |
-| `description` | `rc-description` |
-| `actions` | `rc-actions` |
+| Key             | Default             |
+| --------------- | ------------------- |
+| `overlay`       | `rc-overlay`        |
+| `dialog`        | `rc-dialog`         |
+| `title`         | `rc-title`          |
+| `description`   | `rc-description`    |
+| `actions`       | `rc-actions`        |
 | `confirmButton` | `rc-confirm-button` |
-| `cancelButton` | `rc-cancel-button` |
+| `cancelButton`  | `rc-cancel-button`  |
 
 ## Styles
 
@@ -192,11 +211,11 @@ without writing any CSS classes:
 
 ```tsx
 const result = await confirm({
-  title: "Are you sure?",
-  styles: {
-    dialog: { borderRadius: 16, padding: 32 },
-    confirmButton: { backgroundColor: "#dc2626" },
-  },
+    title: "Are you sure?",
+    styles: {
+        dialog: { borderRadius: 16, padding: 32 },
+        confirmButton: { backgroundColor: "#dc2626" },
+    },
 });
 ```
 
@@ -214,11 +233,11 @@ Full type definitions are exported:
 
 ```ts
 import type {
-  ConfirmOptions,
-  ConfirmClassNames,
-  ConfirmStyles,
-  ConfirmResult,
-  ConfirmCancelReason,
+    ConfirmOptions,
+    ConfirmClassNames,
+    ConfirmStyles,
+    ConfirmResult,
+    ConfirmCancelReason,
 } from "react-async-confirm";
 ```
 

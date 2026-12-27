@@ -19,8 +19,12 @@ function TestComponent({ onResult }: { onResult: (r: ConfirmResult) => void }) {
 
     return (
         <div>
-            <button data-testid="trigger" onClick={() => run()}>Open</button>
-            <button data-testid="trigger-opts" onClick={() => run({ title: "Custom?" })}>Open Opts</button>
+            <button data-testid="trigger" onClick={() => run()}>
+                Open
+            </button>
+            <button data-testid="trigger-opts" onClick={() => run({ title: "Custom?" })}>
+                Open Opts
+            </button>
         </div>
     );
 }
@@ -162,7 +166,11 @@ describe("ConfirmProvider", () => {
         function CustomCN() {
             const confirm = useConfirm();
             return (
-                <button onClick={() => confirm({ classNames: { overlay: "my-overlay", dialog: "my-dialog" } })}>
+                <button
+                    onClick={() =>
+                        confirm({ classNames: { overlay: "my-overlay", dialog: "my-dialog" } })
+                    }
+                >
                     Open CN
                 </button>
             );
@@ -219,11 +227,7 @@ describe("ConfirmProvider", () => {
 
         function NoEscape() {
             const confirm = useConfirm();
-            return (
-                <button onClick={() => confirm({ closeOnEscape: false })}>
-                    Open NoEsc
-                </button>
-            );
+            return <button onClick={() => confirm({ closeOnEscape: false })}>Open NoEsc</button>;
         }
 
         renderConfirmProvider(<NoEscape />);
@@ -259,9 +263,7 @@ describe("ConfirmProvider", () => {
         function NoOutside() {
             const confirm = useConfirm();
             return (
-                <button onClick={() => confirm({ closeOnOutsideClick: false })}>
-                    Open NoOC
-                </button>
+                <button onClick={() => confirm({ closeOnOutsideClick: false })}>Open NoOC</button>
             );
         }
 
@@ -300,7 +302,14 @@ describe("ConfirmProvider", () => {
         function ReactNodeContent() {
             const confirm = useConfirm();
             return (
-                <button onClick={() => confirm({ title: <strong>Bold Title</strong>, description: <em>Italic Desc</em> })}>
+                <button
+                    onClick={() =>
+                        confirm({
+                            title: <strong>Bold Title</strong>,
+                            description: <em>Italic Desc</em>,
+                        })
+                    }
+                >
                     Open RN
                 </button>
             );
@@ -356,7 +365,10 @@ describe("ConfirmProvider", () => {
             fireEvent.click(screen.getByText("Cancel"));
         });
 
-        expect(onResult).toHaveBeenCalledWith("first", { confirmed: false, cancelled: "cancel-button" });
+        expect(onResult).toHaveBeenCalledWith("first", {
+            confirmed: false,
+            cancelled: "cancel-button",
+        });
         expect(screen.queryByText("First")).not.toBeInTheDocument();
     });
 
@@ -385,7 +397,10 @@ describe("ConfirmProvider", () => {
         });
         await user.keyboard("{Escape}");
 
-        expect(onResult).toHaveBeenCalledWith("second", { confirmed: false, cancelled: "escape-key" });
+        expect(onResult).toHaveBeenCalledWith("second", {
+            confirmed: false,
+            cancelled: "escape-key",
+        });
         expect(onResult).not.toHaveBeenCalledWith("first", expect.anything());
         expect(screen.getByText("First")).toBeInTheDocument();
     });
@@ -416,8 +431,12 @@ describe("ConfirmProvider", () => {
             fireEvent.click(screen.getByText("Open Styled"));
         });
 
-        expect(document.querySelector(".rc-dialog")).toHaveStyle({ backgroundColor: "rgb(1, 2, 3)" });
-        expect(document.querySelector(".rc-confirm-button")).toHaveStyle({ backgroundColor: "rgb(4, 5, 6)" });
+        expect(document.querySelector(".rc-dialog")).toHaveStyle({
+            backgroundColor: "rgb(1, 2, 3)",
+        });
+        expect(document.querySelector(".rc-confirm-button")).toHaveStyle({
+            backgroundColor: "rgb(4, 5, 6)",
+        });
         // Default classes are retained; inline style layers on top.
         expect(document.querySelector(".rc-dialog")).toHaveClass("rc-dialog");
     });
@@ -450,7 +469,89 @@ describe("ConfirmProvider", () => {
             unmount();
         });
 
-        expect(onResult).toHaveBeenCalledWith("first", { confirmed: false, cancelled: "provider-unmounted" });
-        expect(onResult).toHaveBeenCalledWith("second", { confirmed: false, cancelled: "provider-unmounted" });
+        expect(onResult).toHaveBeenCalledWith("first", {
+            confirmed: false,
+            cancelled: "provider-unmounted",
+        });
+        expect(onResult).toHaveBeenCalledWith("second", {
+            confirmed: false,
+            cancelled: "provider-unmounted",
+        });
+    });
+
+    it("applies provider defaultOptions when a call omits them", async () => {
+        render(
+            <ConfirmProvider
+                defaultOptions={{
+                    confirmText: "Yes, delete",
+                    cancelText: "Keep it",
+                    closeOnEscape: false,
+                    styles: { confirmButton: { backgroundColor: "rgb(9, 9, 9)" } },
+                }}
+            >
+                <TestComponent onResult={vi.fn()} />
+            </ConfirmProvider>,
+        );
+
+        await act(async () => {
+            fireEvent.click(screen.getByTestId("trigger"));
+        });
+
+        expect(screen.getByText("Yes, delete")).toBeInTheDocument();
+        expect(screen.getByText("Keep it")).toBeInTheDocument();
+        expect(screen.getByText("Yes, delete")).toHaveStyle({ backgroundColor: "rgb(9, 9, 9)" });
+    });
+
+    it("per-call options override provider defaults, merging styles per element", async () => {
+        const user = userEvent.setup();
+        render(
+            <ConfirmProvider
+                defaultOptions={{
+                    confirmText: "Default label",
+                    closeOnEscape: false,
+                    styles: {
+                        dialog: { backgroundColor: "rgb(1, 1, 1)" },
+                        confirmButton: { backgroundColor: "rgb(2, 2, 2)" },
+                    },
+                }}
+            >
+                <DefaultsOverride />
+            </ConfirmProvider>,
+        );
+
+        await act(async () => {
+            fireEvent.click(screen.getByText("Open Override"));
+        });
+
+        // Per-call label wins; per-call dialog style wins; untouched default styles survive.
+        expect(screen.getByText("Per-call label")).toBeInTheDocument();
+        expect(screen.queryByText("Default label")).not.toBeInTheDocument();
+        expect(document.querySelector(".rc-dialog")).toHaveStyle({
+            backgroundColor: "rgb(3, 3, 3)",
+        });
+        expect(document.querySelector(".rc-confirm-button")).toHaveStyle({
+            backgroundColor: "rgb(2, 2, 2)",
+        });
+
+        // closeOnEscape defaults to false, so Escape must not dismiss it.
+        await user.keyboard("{Escape}");
+        expect(screen.getByText("Per-call label")).toBeInTheDocument();
     });
 });
+
+function DefaultsOverride() {
+    const confirm = useConfirm();
+    return (
+        <button
+            onClick={() =>
+                confirm({
+                    title: "Override?",
+                    confirmText: "Per-call label",
+                    styles: { dialog: { backgroundColor: "rgb(3, 3, 3)" } },
+                })
+            }
+        >
+            Open Override
+        </button>
+    );
+}

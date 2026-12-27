@@ -32,6 +32,7 @@ describe("useConfirm", () => {
         });
 
         expect(typeof promise.then).toBe("function");
+        expect(resolved).toBe(false);
 
         promise.catch(() => {});
     });

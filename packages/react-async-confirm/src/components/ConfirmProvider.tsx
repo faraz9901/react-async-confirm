@@ -1,20 +1,7 @@
-import {
-    useCallback,
-    useEffect,
-    useRef,
-    useState,
-    type ReactNode,
-} from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 
-import {
-    ConfirmContext,
-    type ConfirmFunction,
-} from "../context/ConfirmContext";
-import type {
-    ConfirmClassNames,
-    ConfirmOptions,
-    ConfirmResult,
-} from "../types/confirm";
+import { ConfirmContext, type ConfirmFunction } from "../context/ConfirmContext";
+import type { ConfirmClassNames, ConfirmOptions, ConfirmResult } from "../types/confirm";
 
 interface ConfirmRequest {
     id: number;
@@ -24,15 +11,39 @@ interface ConfirmRequest {
 
 interface ConfirmProviderProps {
     children: ReactNode;
+    /**
+     * Options applied to every confirm call by default (labels, styles,
+     * classNames, close behavior). Per-call options override these; nested
+     * `classNames`/`styles` objects merge per element.
+     */
+    defaultOptions?: ConfirmOptions;
 }
 
-export function ConfirmProvider({ children }: ConfirmProviderProps) {
+// Per-call options win over provider defaults. Nested classNames/styles
+// merge per element so a call can tweak one element without losing the rest.
+function mergeOptions(defaults: ConfirmOptions, options: ConfirmOptions): ConfirmOptions {
+    return {
+        ...defaults,
+        ...options,
+        classNames: { ...defaults.classNames, ...options.classNames },
+        styles: { ...defaults.styles, ...options.styles },
+    };
+}
+
+export function ConfirmProvider({ children, defaultOptions }: ConfirmProviderProps) {
     // Pending requests, oldest first. Only the last one (top of stack) is
     // shown in the single modal; the rest render once it resolves.
     const [stack, setStack] = useState<ConfirmRequest[]>([]);
     const stackRef = useRef<ConfirmRequest[]>([]);
     const nextIdRef = useRef(0);
     const dialogRef = useRef<HTMLDivElement>(null);
+    const defaultsRef = useRef<ConfirmOptions>(defaultOptions ?? {});
+
+    // Sync provider defaults into a ref (only when they change) so the
+    // confirm callback below keeps a stable identity across renders.
+    useEffect(() => {
+        defaultsRef.current = defaultOptions ?? {};
+    }, [defaultOptions]);
 
     const publish = () => setStack([...stackRef.current]);
 
@@ -41,7 +52,7 @@ export function ConfirmProvider({ children }: ConfirmProviderProps) {
             new Promise<ConfirmResult>((resolve) => {
                 const request: ConfirmRequest = {
                     id: ++nextIdRef.current,
-                    options,
+                    options: mergeOptions(defaultsRef.current, options),
                     resolve,
                 };
                 stackRef.current = [...stackRef.current, request];
@@ -102,7 +113,6 @@ export function ConfirmProvider({ children }: ConfirmProviderProps) {
         document.addEventListener("mousedown", handleMouseDown);
         return () => document.removeEventListener("mousedown", handleMouseDown);
     }, [request, resolveById]);
-
 
     const defaultClassNames: ConfirmClassNames = {
         overlay: "rc-overlay",

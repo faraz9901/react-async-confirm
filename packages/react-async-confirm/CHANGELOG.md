@@ -14,6 +14,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   internal id and settles its own promise, so no caller is overwritten or left hanging.
 - `styles` option (`ConfirmStyles`) for applying inline styles per element, without
   supplying custom class names.
+- `defaultOptions` prop on `ConfirmProvider` for setting app-wide defaults
+  (labels, styles, class names, close behavior) instead of repeating them per call.
 - `"provider-unmounted"` cancel reason: when `ConfirmProvider` unmounts, every
   pending request settles as `{ confirmed: false, cancelled: "provider-unmounted" }`.
 
